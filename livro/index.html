@@ -152,7 +152,7 @@ footer .q{font-family:var(--display);color:var(--gold);font-size:18px}
 <script>
 (function(){
 var ex=document.getElementById('ex'),t=document.getElementById('total'),c=document.getElementById('nnl'),w=document.getElementById('nomes-wrap');
-function up(){var n=Math.max(1,parseInt(ex.value,10)||1);t.textContent='Total: '+(n*12)+' €';w.hidden=!c.checked;}
+function up(){var n=Math.max(1,parseInt(ex.value,10)||1);t.textContent='Total: '+(n*12)+' €';w.hidden=!c.checked;document.getElementById('nomes').required=c.checked;}
 ex.addEventListener('input',up);c.addEventListener('change',up);up();
 })();
 </script>
