@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gala Vicente: Fogo e Fé · Confirmação de presença</title>
+<meta property="og:type" content="website"><meta property="og:url" content="https://quem-da-vida-a-vicente.netlify.app/gala/">
+<meta property="og:title" content="Gala Vicente: Fogo e Fé · Confirma a tua presença">
+<meta property="og:description" content="Sábado, 16 de janeiro de 2027. Jantar de gala, filme da estreia e entrega de prémios.">
+<meta property="og:image" content="https://quem-da-vida-a-vicente.netlify.app/gala/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{--bg:#140f0d;--panel:#1f1714;--fg:#efe4d6;--muted:#b7a696;--gold:#d9a957;--ember:#e08a4a;--line:#5a473c;--display:'Cinzel',Georgia,serif;--body:'EB Garamond',Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:20px/1.5 var(--body)}
+.foto{height:min(62vw,440px);background:url(/img/pontoc_20.jpg) 50% 58%/auto 150%;-webkit-mask:linear-gradient(#000 65%,transparent);mask:linear-gradient(#000 65%,transparent)}
+main{max-width:600px;margin:0 auto;padding:8px 20px 56px}
+.topo{text-align:center}h1{font:700 clamp(27px,7.6vw,44px)/1.15 var(--display);color:var(--gold);margin:0 0 14px}
+h1 small{display:block;font-size:.62em}.data{font:700 21px/1.4 var(--display);margin:0 0 8px}p{margin:0 0 12px}
+h2{font:700 22px/1.3 var(--display);color:var(--gold);margin:40px 0 8px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0;display:grid;grid-template-columns:1fr 92px;gap:12px}
+legend{font-style:italic;color:var(--ember);padding:0 10px 0 0;float:none}
+label{display:block;font-size:18px}input{width:100%;font:20px var(--body);color:var(--fg);background:var(--panel);border:1px solid #8a7160;border-radius:6px;padding:11px 12px;margin-top:4px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+button{font:500 19px var(--body);border-radius:6px;padding:13px 18px;cursor:pointer;width:100%}
+.mais{background:none;color:var(--gold);border:1px solid var(--gold);margin-bottom:14px}.ok{background:var(--gold);color:#1a110b;border:0;font-weight:500;font-size:21px}
+.tirar{grid-column:1/-1;width:auto;justify-self:start;background:none;border:0;color:var(--muted);text-decoration:underline;padding:6px 0;font-size:17px}
+.nota{font-size:17px;color:var(--muted);margin-top:22px}a{color:var(--gold)}.erro{color:#ffb08a}
+</style>
+</head>
+<body><div class="foto" role="img" aria-label="Bailarinas em palco na ópera rock Vicente: Fogo e Fé"></div>
+<main>
+<div class="topo"><h1><small>Gala</small>Vicente: Fogo e Fé</h1>
+<p class="data">Sábado, 16 de janeiro de 2027</p>
+<p>Jantar de gala, filme da estreia e entrega de prémios, para todos os elementos e família direta. Local e hora a anunciar em breve.</p></div>
+<h2>Confirma a tua presença</h2>
+<p>Preenche o teu nome e idade e acrescenta os familiares que vão contigo.</p>
+<form name="gala-presencas" method="POST" action="/gala/obrigado/" data-netlify="true" netlify-honeypot="apelido-extra">
+<input type="hidden" name="form-name" value="gala-presencas">
+<p hidden><label>Não preencher <input name="apelido-extra" tabindex="-1" autocomplete="off"></label></p>
+<fieldset data-n="1"><legend>Tu</legend>
+<label>Nome completo<input name="nome_1" type="text" maxlength="90" autocomplete="name" required></label>
+<label>Idade<input name="idade_1" type="number" inputmode="numeric" min="0" max="120" autocomplete="off" required></label>
+</fieldset>
+<fieldset data-n="2"><legend>Familiar</legend>
+<label>Nome completo<input name="nome_2" type="text" maxlength="90" autocomplete="off"></label>
+<label>Idade<input name="idade_2" type="number" inputmode="numeric" min="0" max="120" autocomplete="off"></label>
+<button type="button" class="tirar" hidden>Retirar esta pessoa</button></fieldset>
+<fieldset data-n="3"><legend>Familiar</legend>
+<label>Nome completo<input name="nome_3" type="text" maxlength="90" autocomplete="off"></label>
+<label>Idade<input name="idade_3" type="number" inputmode="numeric" min="0" max="120" autocomplete="off"></label>
+<button type="button" class="tirar" hidden>Retirar esta pessoa</button></fieldset>
+<fieldset data-n="4"><legend>Familiar</legend>
+<label>Nome completo<input name="nome_4" type="text" maxlength="90" autocomplete="off"></label>
+<label>Idade<input name="idade_4" type="number" inputmode="numeric" min="0" max="120" autocomplete="off"></label>
+<button type="button" class="tirar" hidden>Retirar esta pessoa</button></fieldset>
+<fieldset data-n="5"><legend>Familiar</legend>
+<label>Nome completo<input name="nome_5" type="text" maxlength="90" autocomplete="off"></label>
+<label>Idade<input name="idade_5" type="number" inputmode="numeric" min="0" max="120" autocomplete="off"></label>
+<button type="button" class="tirar" hidden>Retirar esta pessoa</button></fieldset>
+<fieldset data-n="6"><legend>Familiar</legend>
+<label>Nome completo<input name="nome_6" type="text" maxlength="90" autocomplete="off"></label>
+<label>Idade<input name="idade_6" type="number" inputmode="numeric" min="0" max="120" autocomplete="off"></label>
+<button type="button" class="tirar" hidden>Retirar esta pessoa</button></fieldset>
+<fieldset data-n="7"><legend>Familiar</legend>
+<label>Nome completo<input name="nome_7" type="text" maxlength="90" autocomplete="off"></label>
+<label>Idade<input name="idade_7" type="number" inputmode="numeric" min="0" max="120" autocomplete="off"></label>
+<button type="button" class="tirar" hidden>Retirar esta pessoa</button></fieldset>
+<fieldset data-n="8"><legend>Familiar</legend>
+<label>Nome completo<input name="nome_8" type="text" maxlength="90" autocomplete="off"></label>
+<label>Idade<input name="idade_8" type="number" inputmode="numeric" min="0" max="120" autocomplete="off"></label>
+<button type="button" class="tirar" hidden>Retirar esta pessoa</button></fieldset>
+<button type="button" class="mais" hidden>Acrescentar familiar</button>
+<button type="submit" class="ok">Confirmar presença</button>
+<p class="erro" role="alert" hidden></p>
+<p class="nota">Os nomes e as idades servem só para organizar a gala e são vistos apenas pela organização. Os dados de menores devem ser preenchidos por um dos pais ou pelo encarregado de educação. Para corrigir ou apagar uma confirmação, escreve para <a href="mailto:teatrosvicente@gmail.com">teatrosvicente@gmail.com</a> (responsável: Carla Oliveira).</p>
+</form>
+</main>
+<script>
+(function(){
+var f=document.forms['gala-presencas'],fs=[].slice.call(f.querySelectorAll('fieldset')),mais=f.querySelector('.mais');
+function set(x,on){x.hidden=!on;x.querySelectorAll('input').forEach(function(i){i.required=on;if(!on)i.value=''})}
+function upd(){mais.hidden=!fs.some(function(x){return x.hidden})}
+fs.slice(1).forEach(function(x){set(x,false);var t=x.querySelector('.tirar');t.hidden=false;t.onclick=function(){set(x,false);upd();mais.focus()}});
+mais.onclick=function(){var x=fs.find(function(x){return x.hidden});if(x){set(x,true);x.querySelector('input').focus()}upd()};
+upd();
+f.addEventListener('submit',function(e){e.preventDefault();var b=f.querySelector('.ok'),er=f.querySelector('.erro');b.disabled=true;b.textContent='A enviar…';er.hidden=true;
+fetch('/gala/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()}).then(function(r){if(!r.ok)throw 0;location.href='/gala/obrigado/'}).catch(function(){b.disabled=false;b.textContent='Confirmar presença';er.textContent='Não foi possível enviar. Verifica a ligação à internet e tenta outra vez.';er.hidden=false})});
+})();
+</script>
+</body>
+</html>
