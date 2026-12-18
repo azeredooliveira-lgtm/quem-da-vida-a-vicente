@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Os Vicentes · Contagem</title>
+<meta property="og:title" content="Os Vicentes · Contagem"><meta property="og:description" content="Os prémios da ópera rock Vicente: Fogo e Fé. Entra com o teu código pessoal.">
+<meta property="og:image" content="https://quem-da-vida-a-vicente.netlify.app/gala/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{--bg:#140f0d;--panel:#1f1714;--fg:#efe4d6;--muted:#b7a696;--gold:#d9a957;--ember:#e08a4a;--line:#5a473c;--display:'Cinzel',Georgia,serif;--body:'EB Garamond',Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:20px/1.5 var(--body)}
+.foto{height:min(62vw,440px);background:url(/img/pontoc_20.jpg) 50% 58%/auto 150%;-webkit-mask:linear-gradient(#000 65%,transparent);mask:linear-gradient(#000 65%,transparent)}
+main{max-width:600px;margin:0 auto;padding:8px 20px 56px}
+.topo{text-align:center}h1{font:700 clamp(27px,7.6vw,44px)/1.15 var(--display);color:var(--gold);margin:0 0 14px}
+h1 small{display:block;font-size:.62em}.data{font:700 21px/1.4 var(--display);margin:0 0 8px}p{margin:0 0 12px}
+h2{font:700 22px/1.3 var(--display);color:var(--gold);margin:40px 0 8px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0;display:grid;grid-template-columns:1fr 92px;gap:12px}
+legend{font-style:italic;color:var(--ember);padding:0 10px 0 0;float:none}
+label{display:block;font-size:18px}input{width:100%;font:20px var(--body);color:var(--fg);background:var(--panel);border:1px solid #8a7160;border-radius:6px;padding:11px 12px;margin-top:4px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+button{font:500 19px var(--body);border-radius:6px;padding:13px 18px;cursor:pointer;width:100%}
+.mais{background:none;color:var(--gold);border:1px solid var(--gold);margin-bottom:14px}.ok{background:var(--gold);color:#1a110b;border:0;font-weight:500;font-size:21px}
+.tirar{grid-column:1/-1;width:auto;justify-self:start;background:none;border:0;color:var(--muted);text-decoration:underline;padding:6px 0;font-size:17px}
+.nota{font-size:17px;color:var(--muted);margin-top:22px}a{color:var(--gold)}.erro{color:#ffb08a}
+fieldset{display:block}legend{font:700 20px/1.3 var(--display);font-style:normal;color:var(--gold)}
+.op{display:flex;gap:12px;align-items:center;padding:11px 12px;margin:8px 0 0;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:20px;cursor:pointer}
+.op input{width:22px;height:22px;margin:0;accent-color:var(--gold);flex:none}.op:has(input:checked){border-color:var(--gold)}
+#codigo{text-transform:uppercase;letter-spacing:2px;text-align:center;font-size:24px;margin-bottom:14px}
+textarea{width:100%;min-height:110px;font:20px/1.4 var(--body);color:var(--fg);background:var(--panel);border:1px solid #8a7160;border-radius:6px;padding:10px;margin:4px 0 14px}table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}tr.v td{color:var(--gold);font-weight:500}</style>
+</head>
+<body><div class="foto" role="img" aria-label="Bailarinas em palco na ópera rock Vicente: Fogo e Fé"></div>
+<main><div class="topo"><h1>Contagem</h1></div>
+<form id="e"><label>Chave da contagem<input id="k" type="password" autocomplete="off" required></label><p></p>
+<button class="ok" value="nomeacoes">Abrir as propostas (3 de janeiro)</button><p></p><button class="ok" value="votacao">Abrir a votação (11 de janeiro)</button></form>
+<p class="erro" role="alert" hidden></p><div id="z" aria-live="polite"></div></main>
+<script>
+(function(){
+var z=document.querySelector('#z'),er=document.querySelector('.erro'),K=document.querySelector('#k');
+var N={interpretacao:'Vicente da Interpretação',danca:'Vicente da Dança',voz:'Vicente da Voz',musica:'Vicente da Música',maos:'Vicente das Mãos que Fazem',revelacao:'Vicente Revelação'},G={Teatro:'T','Dança':'D',Coro:'C','Músicos':'M',Equipa:'E'};
+function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+function erro(t){er.textContent=t;er.hidden=!t}
+function pedir(o){o.chave=K.value.trim();return fetch('/api/vicentes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json()}).catch(function(){return{erro:'Sem ligação. Tenta outra vez.'}})}
+function tabela(l,n){var t=el('table');l.forEach(function(x){var r=el('tr',null,x[2]?'v':'');r.append(el('td',x[0]),el('td',x[1]));t.append(r)});return t}
+function topo(o,n){var l=Object.entries(o||{}).sort(function(a,b){return b[1]-a[1]}),c=l.length?l[Math.min(n,l.length)-1][1]:0;return{l:l,s:l.filter(function(x){return x[1]>=c}).map(function(x){return x[0]})}}
+document.querySelector('#e').onsubmit=function(e){e.preventDefault();erro('');var f=(e.submitter||{}).value||'nomeacoes';pedir({acao:'contagem',fase:f}).then(function(r){if(r.erro){z.replaceChildren();return erro(r.erro)}
+ z.replaceChildren(el('p',r.boletins+' de 73 pessoas participaram.'));
+ if(f==='votacao'){Object.keys(N).forEach(function(k){var l=r.resultado[k],m=l[0].percentagem;z.append(el('h2',N[k]),tabela(l.map(function(x){return[x.nome,x.percentagem.toLocaleString('pt-PT')+' %',m>0&&x.percentagem===m]})))});return}
+ var campos=[['interpretacao',N.interpretacao,topo(r.resultado.interpretacao,3)],['maos',N.maos,topo(r.resultado.maos,3)]];
+ Object.keys(G).forEach(function(g){campos.push([G[g],'Revelação · '+g,topo(r.resultado['revelacao '+g],1)])});
+ var A={};campos.forEach(function(c){var a=el('textarea');a.value=c[2].s.join('\n');a.setAttribute('aria-label','Nomeados: '+c[1]);A[c[0]]=a;z.append(el('h2',c[1]),tabela(c[2].l.map(function(x){return[x[0],x[1],c[2].s.indexOf(x[0])>=0]})),el('p','Nomeados, um por linha:'),a)});
+ var b=el('button','Publicar nomeados','ok'),m=el('p');z.append(b,m);
+ b.onclick=function(){var v={};Object.keys(A).forEach(function(k){v[k]=A[k].value.split('\n').map(function(s){return s.trim()}).filter(Boolean)});
+  var t=[].concat.apply([],Object.values(v)),d=t.filter(function(x,i){return t.indexOf(x)!==i});
+  if(Object.values(v).some(function(x){return!x.length})){m.textContent='Há uma categoria sem nomeados.';return}
+  if(d.length){m.textContent='Cada pessoa só pode ter uma nomeação. Repetido: '+d.join(', ')+'.';return}
+  b.disabled=true;pedir({acao:'nomeados',nomeados:{interpretacao:v.interpretacao,maos:v.maos,revelacao:{T:v.T,D:v.D,C:v.C,M:v.M,E:v.E}}}).then(function(r){b.disabled=false;m.textContent=r.ok?'Nomeados publicados. A votação abre a 4 de janeiro.':r.erro})};
+})};
+})();
+</script></body></html>
