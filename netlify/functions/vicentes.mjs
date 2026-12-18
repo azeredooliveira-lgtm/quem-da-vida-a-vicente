@@ -904,7 +904,6 @@ var CAT = [["interpretacao", "T", "Vicente da Interpreta\xE7\xE3o", "Quem mais t
 var REV = ["revelacao", null, "Vicente Revela\xE7\xE3o", "Quem foi a maior surpresa?"];
 var D = (s) => Date.parse(s);
 function fase(now = Date.now()) {
-  if (now < D("2026-12-27T00:00:00Z")) return "antes";
   if (now < D("2027-01-03T00:00:00Z")) return "nomeacoes";
   if (now < D("2027-01-04T00:00:00Z")) return "intervalo";
   if (now < D("2027-01-11T00:00:00Z")) return "votacao";
