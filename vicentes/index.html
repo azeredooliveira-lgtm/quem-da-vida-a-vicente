@@ -53,6 +53,7 @@ function mostra(r){
  if(r.erro)return erro(r.erro);
  if(r.guardado){aviso(r.fase==='nomeacoes'?'Proposta guardada':'Voto guardado',r.fase==='nomeacoes'?'Obrigado! A votação final abre a 4 de janeiro, com o mesmo código.':'Obrigado! Os vencedores são revelados na gala, a 16 de janeiro.');scrollTo(0,0);return}
  if(r.usado)return aviso('Este código já foi usado','Já há uma participação com este código nesta fase. Se não foste tu, escreve-nos.');
+ if(r.fase==='antes'&&!r.urna)return erro('A urna não confirmou o teste.');
  if(M[r.fase])return aviso(M[r.fase][0],M[r.fase][1]);
  $('#entrar').hidden=true;
  var f=el('form');f.append(el('h2',r.fase==='nomeacoes'?'Faz a tua proposta':'Vota'),el('p',(r.fase==='nomeacoes'?'Escolhe um nome em cada prémio.':'Faz uma escolha em cada prémio. O do teu grupo não aparece.')+' Não podes escolher-te a ti. Depois de enviar, não dá para mudar.'));

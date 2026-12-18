@@ -990,6 +990,17 @@ var src_default = async (req) => {
   const q = ler(p.codigo, seg);
   if (!q) return J({ erro: "Este c\xF3digo n\xE3o \xE9 v\xE1lido. Confirma as letras e os n\xFAmeros." }, 403);
   const base = { grupo: GR[q.grupo], fase: f };
+  if (f === "antes") {
+    const k = `teste/${randomUUID()}`;
+    try {
+      const x = await st.setJSON(k, { a: 1 }, { onlyIfNew: true }), y = await st.setJSON(k, { a: 2 }, { onlyIfNew: true }), z = await st.get(k, { type: "json" });
+      await st.delete(k);
+      if (!x.modified || y.modified || z?.a !== 1) return J({ erro: "O c\xF3digo est\xE1 certo, mas a urna n\xE3o est\xE1 a guardar bem." }, 500);
+    } catch (e2) {
+      return J({ erro: "O c\xF3digo est\xE1 certo, mas a urna n\xE3o responde." }, 500);
+    }
+    return J({ ...base, urna: true });
+  }
   if (f !== "nomeacoes" && f !== "votacao") return J(base);
   const nom = f === "votacao" ? await st.get("nomeados", { type: "json" }) : null;
   if (f === "votacao" && !nom) return J({ ...base, fase: "intervalo" });
