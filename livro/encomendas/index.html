@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Livro · Reservas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{--bg:#140f0d;--panel:#1f1714;--fg:#efe4d6;--muted:#b7a696;--gold:#d9a957;--ember:#e08a4a;--line:#5a473c;--ok:#9cc59a;--display:'Cinzel',Georgia,serif;--body:'EB Garamond',Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:19px/1.45 var(--body)}
+main{max-width:1000px;margin:0 auto;padding:28px 18px 56px}
+h1{font:700 clamp(24px,6vw,36px)/1.2 var(--display);color:var(--gold);margin:0 0 18px;text-align:center}
+.entrar{max-width:380px;margin:30px auto;text-align:center}
+input[type=password],input[type=search]{width:100%;font:20px var(--body);color:var(--fg);background:var(--panel);border:1px solid #8a7160;border-radius:6px;padding:11px 12px;margin:6px 0 12px}
+button{font:500 18px var(--body);border-radius:6px;padding:10px 16px;cursor:pointer;background:var(--gold);color:#1a110b;border:0}
+button.sec{background:none;color:var(--gold);border:1px solid var(--gold)}
+:focus-visible{outline:3px solid var(--ember);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card b{display:block;font:700 28px/1.1 var(--display);color:var(--gold)}.card span{font-size:16px;color:var(--muted)}
+.barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.barra input{flex:1;min-width:200px;margin:0}
+.tab{width:100%;border-collapse:collapse;font-size:17px}
+.tab th{text-align:left;font:500 14px var(--display);letter-spacing:1px;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 6px}
+.tab td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:top}
+.tab td.n{text-align:center}.tab small{color:var(--muted)}
+.tab input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);cursor:pointer}
+tr.pago td:first-child{border-left:3px solid var(--ok)}
+.vazio{text-align:center;color:var(--muted);padding:30px 0}
+.erro{color:#ffb08a}.nota{font-size:16px;color:var(--muted);margin-top:18px}a{color:var(--gold)}
+@media(max-width:700px){.tab thead{display:none}.tab tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.tab td{display:block;border:0;padding:2px 0}.tab td.n{text-align:left}.tab td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Livro · Reservas</h1>
+
+<form class="entrar" id="entrar">
+<label>Palavra-passe<input type="password" id="chave" autocomplete="current-password" required></label>
+<button type="submit">Entrar</button>
+<p class="erro" role="alert" hidden></p>
+</form>
+
+<section id="rel" hidden>
+<div class="cards">
+<div class="card"><b id="c-res">0</b><span>reservas</span></div>
+<div class="card"><b id="c-ex">0</b><span>exemplares</span></div>
+<div class="card"><b id="c-val">0 €</b><span>valor total</span></div>
+<div class="card"><b id="c-pago">0 €</b><span>já pago</span></div>
+<div class="card"><b id="c-falta">0 €</b><span>por pagar</span></div>
+<div class="card"><b id="c-ent">0</b><span>exemplares entregues</span></div>
+</div>
+<div class="barra">
+<input type="search" id="filtro" placeholder="Procurar por nome, email ou telemóvel">
+<button type="button" class="sec" id="atualizar">Atualizar</button>
+<button type="button" class="sec" id="csv">Descarregar Excel (CSV)</button>
+</div>
+<table class="tab">
+<thead><tr><th>#</th><th>Data</th><th>Nome</th><th>Contacto</th><th>Ex.</th><th>Valor</th><th>Observações</th><th>Pago</th><th>Entregue</th></tr></thead>
+<tbody id="linhas"></tbody>
+</table>
+<p class="vazio" id="vazio" hidden>Ainda não há reservas.</p>
+<p class="erro" role="alert" id="err2" hidden></p>
+<p class="nota">As reservas aparecem aqui assim que são feitas na página do livro. Marque «Pago» quando a transferência chegar e «Entregue» quando a pessoa levantar o livro.</p>
+</section>
+</main>
+<script>
+(function(){
+var K='', D=[], P=12, $=function(i){return document.getElementById(i)};
+function api(o){o.chave=K;return fetch('/api/livro-encomendas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.erro||'Erro');return j})})}
+function eur(v){return v.toLocaleString('pt-PT')+' €'}
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function dt(s){try{return new Date(s).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return s}}
+function totais(){var ex=0,pg=0,en=0;D.forEach(function(r){ex+=r.exemplares;if(r.pago)pg+=r.exemplares;if(r.entregue)en+=r.exemplares});
+$('c-res').textContent=D.length;$('c-ex').textContent=ex;$('c-val').textContent=eur(ex*P);$('c-pago').textContent=eur(pg*P);$('c-falta').textContent=eur((ex-pg)*P);$('c-ent').textContent=en}
+function desenhar(){var f=$('filtro').value.toLowerCase(),tb=$('linhas');tb.innerHTML='';
+D.forEach(function(r,i){if(f&&(r.nome+' '+r.email+' '+r.telemovel).toLowerCase().indexOf(f)<0)return;
+var tr=document.createElement('tr');if(r.pago)tr.className='pago';
+tr.innerHTML='<td>'+(i+1)+'</td><td data-l="Data">'+dt(r.data)+'</td><td><b>'+esc(r.nome)+'</b></td><td data-l="Contacto"><a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>'+(r.telemovel?'<br><small>'+esc(r.telemovel)+'</small>':'')+'</td><td class="n" data-l="Exemplares">'+r.exemplares+'</td><td data-l="Valor">'+eur(r.exemplares*P)+'</td><td data-l="Observações"><small>'+esc(r.observacoes)+'</small></td>'+
+'<td class="n" data-l="Pago"><input type="checkbox" data-c="pago"'+(r.pago?' checked':'')+' aria-label="Pago — '+esc(r.nome)+'"></td><td class="n" data-l="Entregue"><input type="checkbox" data-c="entregue"'+(r.entregue?' checked':'')+' aria-label="Entregue — '+esc(r.nome)+'"></td>';
+tr.querySelectorAll('input').forEach(function(cb){cb.onchange=function(){cb.disabled=true;api({acao:'marcar',id:r.id,campo:cb.dataset.c,valor:cb.checked}).then(function(){r[cb.dataset.c]=cb.checked;totais();desenhar()}).catch(function(e){cb.checked=!cb.checked;cb.disabled=false;$('err2').textContent=e.message;$('err2').hidden=false})}});
+tb.appendChild(tr)});
+$('vazio').hidden=D.length>0;totais()}
+function carregar(){return api({acao:'lista'}).then(function(j){D=j.reservas;P=j.preco||12;$('err2').hidden=true;desenhar()})}
+$('entrar').onsubmit=function(e){e.preventDefault();K=$('chave').value;var er=this.querySelector('.erro');er.hidden=true;
+carregar().then(function(){$('entrar').hidden=true;$('rel').hidden=false;try{sessionStorage.setItem('livroK',K)}catch(x){}}).catch(function(x){er.textContent=x.message;er.hidden=false})};
+$('atualizar').onclick=function(){carregar().catch(function(x){$('err2').textContent=x.message;$('err2').hidden=false})};
+$('filtro').oninput=desenhar;
+$('csv').onclick=function(){var l=[['N.º','Data','Nome','Email','Telemóvel','Exemplares','Valor (€)','Observações','Pago','Entregue']];
+D.forEach(function(r,i){l.push([i+1,dt(r.data),r.nome,r.email,r.telemovel,r.exemplares,r.exemplares*P,r.observacoes,r.pago?'sim':'não',r.entregue?'sim':'não'])});
+var s='\ufeff'+l.map(function(x){return x.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));a.download='reservas-livro-vicente.csv';a.click()};
+try{var k=sessionStorage.getItem('livroK');if(k){$('chave').value=k;$('entrar').requestSubmit()}}catch(x){}
+})();
+</script>
+</body>
+</html>
