@@ -2,21 +2,3 @@
   publish = "."
   command = ""
 
-# Página do livro temporariamente fora do ar (27 dez 2026). Para voltar a pôr online, apagar estas três regras.
-[[redirects]]
-  from = "/livro"
-  to = "/"
-  status = 302
-  force = true
-
-[[redirects]]
-  from = "/livro/"
-  to = "/"
-  status = 302
-  force = true
-
-[[redirects]]
-  from = "/livro/obrigado/*"
-  to = "/"
-  status = 302
-  force = true
