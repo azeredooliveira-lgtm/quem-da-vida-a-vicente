@@ -77,6 +77,7 @@ button{font:500 21px var(--body);border-radius:6px;padding:13px 18px;cursor:poin
 <p>Preencha o formulário. Nos dias seguintes enviamos-lhe por email os dados para a transferência. Os livros são entregues no lançamento, nas Termas de São Vicente, em data e local a anunciar.</p>
 <form name="livro-pre-venda" method="POST" action="/livro/obrigado/" data-netlify="true" netlify-honeypot="apelido-extra">
 <input type="hidden" name="form-name" value="livro-pre-venda">
+<input type="hidden" name="subject" data-remove-prefix value="Nova reserva do livro Vicente: Fogo e Fé (%{submissionId})">
 <p hidden><label>Não preencher <input name="apelido-extra" tabindex="-1" autocomplete="off"></label></p>
 <label>Nome completo<input name="nome" type="text" maxlength="90" autocomplete="name" required></label>
 <div class="linha">
