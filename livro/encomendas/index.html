@@ -51,6 +51,7 @@ tr.pago td:first-child{border-left:3px solid var(--ok)}
 <div class="card"><b id="c-pago">0 €</b><span>já pago</span></div>
 <div class="card"><b id="c-falta">0 €</b><span>por pagar</span></div>
 <div class="card"><b id="c-dados">0</b><span>por enviar dados de pagamento</span></div>
+<div class="card"><b id="c-env">0</b><span>com dados de pagamento enviados</span></div>
 <div class="card"><b id="c-ent">0</b><span>exemplares entregues</span></div>
 </div>
 <p class="erro" id="semiban" hidden>Falta configurar o IBAN: no Netlify, acrescente as variáveis LIVRO_IBAN e LIVRO_TITULAR (Project configuration → Environment variables, âmbito Functions) e volte a publicar.</p>
@@ -77,7 +78,7 @@ tr.pago td:first-child{border-left:3px solid var(--ok)}
 </table>
 <p class="vazio" id="vazio" hidden>Ainda não há reservas.</p>
 <p class="erro" role="alert" id="err2" hidden></p>
-<p class="nota">As reservas aparecem aqui assim que são feitas na página do livro. Use «✉ Email» para enviar a cada pessoa a confirmação com o IBAN: abre o Gmail da conta teatrosvicente@gmail.com com a mensagem pronta (é preciso ter essa conta aberta no navegador). «outro programa» abre o programa de email do aparelho. Marque «Pago» quando a transferência chegar e «Entregue» quando a pessoa levantar o livro.</p>
+<p class="nota">As reservas aparecem aqui assim que são feitas na página do livro. Use «✉ Email» para enviar a cada pessoa a confirmação com o IBAN: abre o Gmail da conta teatrosvicente@gmail.com com a mensagem pronta (é preciso ter essa conta aberta no navegador). «outro programa» abre o programa de email do aparelho. Ao carregar em qualquer um, a reserva fica logo marcada com «Dados de pagamento» e a data; se acabar por não enviar, tire o visto. Marque «Pago» quando a transferência chegar e «Entregue» quando a pessoa levantar o livro.</p>
 </section>
 </main>
 <script>
@@ -87,8 +88,8 @@ function api(o){o.chave=K;return fetch('/api/livro-encomendas',{method:'POST',he
 function eur(v){return v.toLocaleString('pt-PT')+' €'}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function dt(s){try{return new Date(s).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return s}}
-function totais(){var ex=0,pg=0,en=0,dd=0;D.forEach(function(r){ex+=r.exemplares;if(!r.dados&&!r.pago)dd++;if(r.pago)pg+=r.exemplares;if(r.entregue)en+=r.exemplares});
-$('c-res').textContent=D.length;$('c-ex').textContent=ex;$('c-val').textContent=eur(ex*P);$('c-pago').textContent=eur(pg*P);$('c-falta').textContent=eur((ex-pg)*P);$('c-ent').textContent=en;$('c-dados').textContent=dd}
+function totais(){var ex=0,pg=0,en=0,dd=0,de=0;D.forEach(function(r){ex+=r.exemplares;if(!r.dados&&!r.pago)dd++;if(r.dados)de++;if(r.pago)pg+=r.exemplares;if(r.entregue)en+=r.exemplares});
+$('c-res').textContent=D.length;$('c-ex').textContent=ex;$('c-val').textContent=eur(ex*P);$('c-pago').textContent=eur(pg*P);$('c-falta').textContent=eur((ex-pg)*P);$('c-ent').textContent=en;$('c-dados').textContent=dd;$('c-env').textContent=de}
 function ref(r){return 'L'+String(r.id).replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase()}
 function mail(r){var v=r.exemplares*P,pn=String(r.nome).trim().split(/\s+/)[0];
 var c='Olá, '+pn+'.\n\nObrigada pela sua reserva do livro «Vicente: Fogo e Fé — Como uma terra inteira subiu ao palco».\n\nResumo da reserva:\n- Referência: '+ref(r)+'\n- Exemplares: '+r.exemplares+'\n- Valor: '+v+' € ('+r.exemplares+' × '+P+' €)'+(r.observacoes?'\n- Observações: '+r.observacoes:'')+
@@ -96,13 +97,14 @@ var c='Olá, '+pn+'.\n\nObrigada pela sua reserva do livro «Vicente: Fogo e Fé
 '\n\nDepois de transferir, responda a este email com o comprovativo. A reserva fica confirmada quando o pagamento chegar.\n\nO livro é entregue no lançamento, nas Termas de São Vicente. Daremos notícia da data, hora e local.\n\nCom os melhores cumprimentos,\n\nCarla Oliveira\nDireção artística e encenação — TEATROSVICENTE\n965 239 906 · teatrosvicente@gmail.com';
 var su='Reserva do livro «Vicente: Fogo e Fé» — dados para pagamento ('+ref(r)+')';
 return {gmail:'https://mail.google.com/mail/?authuser=teatrosvicente%40gmail.com&view=cm&fs=1&to='+encodeURIComponent(r.email)+'&su='+encodeURIComponent(su)+'&body='+encodeURIComponent(c),mailto:'mailto:'+encodeURIComponent(r.email)+'?subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(c)}}
+function marcarDados(r){api({acao:'marcar',id:r.id,campo:'dados',valor:true}).then(function(j){r.dados=true;r.dadosEm=(j.reserva&&j.reserva.dadosEm)||new Date().toISOString();desenhar()}).catch(function(e){$('err2').textContent=e.message;$('err2').hidden=false})}
 function desenhar(){var f=$('filtro').value.toLowerCase(),tb=$('linhas');tb.innerHTML='';
 D.forEach(function(r,i){if(f&&(r.nome+' '+r.email+' '+r.telemovel).toLowerCase().indexOf(f)<0)return;
 var tr=document.createElement('tr');if(r.pago)tr.className='pago';
 tr.innerHTML='<td>'+(i+1)+'</td><td data-l="Data">'+dt(r.data)+'</td><td><b>'+esc(r.nome)+'</b></td><td data-l="Contacto"><a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>'+(r.telemovel?'<br><small>'+esc(r.telemovel)+'</small>':'')+'</td><td class="n" data-l="Exemplares">'+r.exemplares+'</td><td data-l="Valor">'+eur(r.exemplares*P)+'</td><td data-l="Observações"><small>'+esc(r.observacoes)+'</small></td>'+
 '<td data-l="Ref."><small>'+ref(r)+'</small></td><td class="n" data-l="Dados de pagamento"><input type="checkbox" data-c="dados"'+(r.dados?' checked':'')+' aria-label="Dados de pagamento enviados — '+esc(r.nome)+'">'+(r.dadosEm?'<br><small>'+dt(r.dadosEm)+'</small>':'')+(r.email&&IB?'<br><button type="button" class="sec mail" title="Abre o Gmail na conta teatrosvicente@gmail.com">✉ Email</button><br><a href="#" class="outro"><small>outro programa</small></a>':'')+'</td>'+
 '<td class="n" data-l="Pago"><input type="checkbox" data-c="pago"'+(r.pago?' checked':'')+' aria-label="Pago — '+esc(r.nome)+'"></td><td class="n" data-l="Entregue"><input type="checkbox" data-c="entregue"'+(r.entregue?' checked':'')+' aria-label="Entregue — '+esc(r.nome)+'"></td>';
-var mb=tr.querySelector('.mail'),ou=tr.querySelector('.outro');if(ou)ou.onclick=function(e){e.preventDefault();location.href=mail(r).mailto};if(mb)mb.onclick=function(){window.open(mail(r).gmail,'_blank','noopener');if(!r.dados)setTimeout(function(){if(confirm('O email para '+r.nome+' foi enviado? Se sim, fica marcado «Dados de pagamento».'))api({acao:'marcar',id:r.id,campo:'dados',valor:true}).then(function(){r.dados=true;r.dadosEm=new Date().toISOString();desenhar()}).catch(function(e){$('err2').textContent=e.message;$('err2').hidden=false})},1500)};
+var mb=tr.querySelector('.mail'),ou=tr.querySelector('.outro');if(ou)ou.onclick=function(e){e.preventDefault();location.href=mail(r).mailto};if(mb)mb.onclick=function(){window.open(mail(r).gmail,'_blank','noopener');if(!r.dados)marcarDados(r)};if(ou){var f=ou.onclick;ou.onclick=function(e){f(e);if(!r.dados)marcarDados(r)}};
 tr.querySelectorAll('input').forEach(function(cb){cb.onchange=function(){cb.disabled=true;api({acao:'marcar',id:r.id,campo:cb.dataset.c,valor:cb.checked}).then(function(j){if(j.reserva)Object.assign(r,j.reserva);else r[cb.dataset.c]=cb.checked;totais();desenhar()}).catch(function(e){cb.checked=!cb.checked;cb.disabled=false;$('err2').textContent=e.message;$('err2').hidden=false})}});
 tb.appendChild(tr)});
 $('vazio').hidden=D.length>0;totais()}
