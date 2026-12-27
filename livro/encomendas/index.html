@@ -26,7 +26,7 @@ button.sec{background:none;color:var(--gold);border:1px solid var(--gold)}
 .tab th{text-align:left;font:500 14px var(--display);letter-spacing:1px;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 6px}
 .tab td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:top}
 .tab td.n{text-align:center}.tab small{color:var(--muted)}
-.tab input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);cursor:pointer}
+.tab .mail{font-size:15px;padding:5px 9px;margin-top:4px}.tab input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);cursor:pointer}
 tr.pago td:first-child{border-left:3px solid var(--ok)}
 .vazio{text-align:center;color:var(--muted);padding:30px 0}
 .erro{color:#ffb08a}details.mao{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:0 0 16px}details.mao summary{cursor:pointer;color:var(--gold)}.mao .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px;margin-top:10px}.mao label{font-size:16px;color:var(--muted)}.mao input,.mao textarea{width:100%;font:18px var(--body);color:var(--fg);background:var(--bg);border:1px solid #8a7160;border-radius:6px;padding:8px 10px;margin:4px 0 10px}.nota{font-size:16px;color:var(--muted);margin-top:18px}a{color:var(--gold)}
@@ -50,8 +50,10 @@ tr.pago td:first-child{border-left:3px solid var(--ok)}
 <div class="card"><b id="c-val">0 €</b><span>valor total</span></div>
 <div class="card"><b id="c-pago">0 €</b><span>já pago</span></div>
 <div class="card"><b id="c-falta">0 €</b><span>por pagar</span></div>
+<div class="card"><b id="c-dados">0</b><span>por enviar dados de pagamento</span></div>
 <div class="card"><b id="c-ent">0</b><span>exemplares entregues</span></div>
 </div>
+<p class="erro" id="semiban" hidden>Falta configurar o IBAN: no Netlify, acrescente as variáveis LIVRO_IBAN e LIVRO_TITULAR (Project configuration → Environment variables, âmbito Functions) e volte a publicar.</p>
 <details class="mao" id="mao"><summary>Acrescentar reserva à mão</summary>
 <p class="nota" style="margin:8px 0 0">Para reservas feitas por telefone ou em pessoa, ou que chegaram antes de esta página existir.</p>
 <form id="fmao"><div class="g">
@@ -70,32 +72,40 @@ tr.pago td:first-child{border-left:3px solid var(--ok)}
 <button type="button" class="sec" id="csv">Descarregar Excel (CSV)</button>
 </div>
 <table class="tab">
-<thead><tr><th>#</th><th>Data</th><th>Nome</th><th>Contacto</th><th>Ex.</th><th>Valor</th><th>Observações</th><th>Pago</th><th>Entregue</th></tr></thead>
+<thead><tr><th>#</th><th>Data</th><th>Nome</th><th>Contacto</th><th>Ex.</th><th>Valor</th><th>Observações</th><th>Ref.</th><th>Dados de pagamento</th><th>Pago</th><th>Entregue</th></tr></thead>
 <tbody id="linhas"></tbody>
 </table>
 <p class="vazio" id="vazio" hidden>Ainda não há reservas.</p>
 <p class="erro" role="alert" id="err2" hidden></p>
-<p class="nota">As reservas aparecem aqui assim que são feitas na página do livro. Marque «Pago» quando a transferência chegar e «Entregue» quando a pessoa levantar o livro.</p>
+<p class="nota">As reservas aparecem aqui assim que são feitas na página do livro. Use «✉ Email» para enviar a cada pessoa a confirmação com o IBAN (abre o seu programa de email com a mensagem pronta). Marque «Pago» quando a transferência chegar e «Entregue» quando a pessoa levantar o livro.</p>
 </section>
 </main>
 <script>
 (function(){
-var K='', D=[], P=12, $=function(i){return document.getElementById(i)};
+var K='', D=[], P=12, IB='', TI='', $=function(i){return document.getElementById(i)};
 function api(o){o.chave=K;return fetch('/api/livro-encomendas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.erro||'Erro');return j})})}
 function eur(v){return v.toLocaleString('pt-PT')+' €'}
 function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function dt(s){try{return new Date(s).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return s}}
-function totais(){var ex=0,pg=0,en=0;D.forEach(function(r){ex+=r.exemplares;if(r.pago)pg+=r.exemplares;if(r.entregue)en+=r.exemplares});
-$('c-res').textContent=D.length;$('c-ex').textContent=ex;$('c-val').textContent=eur(ex*P);$('c-pago').textContent=eur(pg*P);$('c-falta').textContent=eur((ex-pg)*P);$('c-ent').textContent=en}
+function totais(){var ex=0,pg=0,en=0,dd=0;D.forEach(function(r){ex+=r.exemplares;if(!r.dados&&!r.pago)dd++;if(r.pago)pg+=r.exemplares;if(r.entregue)en+=r.exemplares});
+$('c-res').textContent=D.length;$('c-ex').textContent=ex;$('c-val').textContent=eur(ex*P);$('c-pago').textContent=eur(pg*P);$('c-falta').textContent=eur((ex-pg)*P);$('c-ent').textContent=en;$('c-dados').textContent=dd}
+function ref(r){return 'L'+String(r.id).replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase()}
+function mail(r){var v=r.exemplares*P,pn=String(r.nome).trim().split(/\s+/)[0];
+var c='Olá, '+pn+'.\n\nObrigada pela sua reserva do livro «Vicente: Fogo e Fé — Como uma terra inteira subiu ao palco».\n\nResumo da reserva:\n- Referência: '+ref(r)+'\n- Exemplares: '+r.exemplares+'\n- Valor: '+v+' € ('+r.exemplares+' × '+P+' €)'+(r.observacoes?'\n- Observações: '+r.observacoes:'')+
+'\n\nPara confirmar a reserva, faça por favor uma transferência de '+v+' € para:\n- IBAN: '+IB+(TI?'\n- Titular: '+TI:'')+'\n- No descritivo: Livro '+ref(r)+
+'\n\nDepois de transferir, responda a este email com o comprovativo. A reserva fica confirmada quando o pagamento chegar.\n\nO livro é entregue no lançamento, nas Termas de São Vicente. Daremos notícia da data, hora e local.\n\nCom os melhores cumprimentos,\n\nCarla Oliveira\nDireção artística e encenação — TEATROSVICENTE\n965 239 906 · teatrosvicente@gmail.com';
+return 'mailto:'+encodeURIComponent(r.email)+'?subject='+encodeURIComponent('Reserva do livro «Vicente: Fogo e Fé» — dados para pagamento ('+ref(r)+')')+'&body='+encodeURIComponent(c)}
 function desenhar(){var f=$('filtro').value.toLowerCase(),tb=$('linhas');tb.innerHTML='';
 D.forEach(function(r,i){if(f&&(r.nome+' '+r.email+' '+r.telemovel).toLowerCase().indexOf(f)<0)return;
 var tr=document.createElement('tr');if(r.pago)tr.className='pago';
 tr.innerHTML='<td>'+(i+1)+'</td><td data-l="Data">'+dt(r.data)+'</td><td><b>'+esc(r.nome)+'</b></td><td data-l="Contacto"><a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>'+(r.telemovel?'<br><small>'+esc(r.telemovel)+'</small>':'')+'</td><td class="n" data-l="Exemplares">'+r.exemplares+'</td><td data-l="Valor">'+eur(r.exemplares*P)+'</td><td data-l="Observações"><small>'+esc(r.observacoes)+'</small></td>'+
+'<td data-l="Ref."><small>'+ref(r)+'</small></td><td class="n" data-l="Dados de pagamento"><input type="checkbox" data-c="dados"'+(r.dados?' checked':'')+' aria-label="Dados de pagamento enviados — '+esc(r.nome)+'">'+(r.dadosEm?'<br><small>'+dt(r.dadosEm)+'</small>':'')+(r.email&&IB?'<br><button type="button" class="sec mail">✉ Email</button>':'')+'</td>'+
 '<td class="n" data-l="Pago"><input type="checkbox" data-c="pago"'+(r.pago?' checked':'')+' aria-label="Pago — '+esc(r.nome)+'"></td><td class="n" data-l="Entregue"><input type="checkbox" data-c="entregue"'+(r.entregue?' checked':'')+' aria-label="Entregue — '+esc(r.nome)+'"></td>';
-tr.querySelectorAll('input').forEach(function(cb){cb.onchange=function(){cb.disabled=true;api({acao:'marcar',id:r.id,campo:cb.dataset.c,valor:cb.checked}).then(function(){r[cb.dataset.c]=cb.checked;totais();desenhar()}).catch(function(e){cb.checked=!cb.checked;cb.disabled=false;$('err2').textContent=e.message;$('err2').hidden=false})}});
+var mb=tr.querySelector('.mail');if(mb)mb.onclick=function(){location.href=mail(r);if(!r.dados)setTimeout(function(){if(confirm('O email para '+r.nome+' foi enviado? Se sim, fica marcado «Dados de pagamento».'))api({acao:'marcar',id:r.id,campo:'dados',valor:true}).then(function(){r.dados=true;r.dadosEm=new Date().toISOString();desenhar()}).catch(function(e){$('err2').textContent=e.message;$('err2').hidden=false})},1500)};
+tr.querySelectorAll('input').forEach(function(cb){cb.onchange=function(){cb.disabled=true;api({acao:'marcar',id:r.id,campo:cb.dataset.c,valor:cb.checked}).then(function(j){if(j.reserva)Object.assign(r,j.reserva);else r[cb.dataset.c]=cb.checked;totais();desenhar()}).catch(function(e){cb.checked=!cb.checked;cb.disabled=false;$('err2').textContent=e.message;$('err2').hidden=false})}});
 tb.appendChild(tr)});
 $('vazio').hidden=D.length>0;totais()}
-function carregar(){return api({acao:'lista'}).then(function(j){D=j.reservas;P=j.preco||12;$('err2').hidden=true;desenhar()})}
+function carregar(){return api({acao:'lista'}).then(function(j){D=j.reservas;P=j.preco||12;IB=j.iban||'';TI=j.titular||'';$('semiban').hidden=!!IB;$('err2').hidden=true;desenhar()})}
 $('entrar').onsubmit=function(e){e.preventDefault();K=$('chave').value;var er=this.querySelector('.erro');er.hidden=true;
 carregar().then(function(){$('entrar').hidden=true;$('rel').hidden=false;try{sessionStorage.setItem('livroK',K)}catch(x){}}).catch(function(x){er.textContent=x.message;er.hidden=false})};
 $('atualizar').onclick=function(){carregar().catch(function(x){$('err2').textContent=x.message;$('err2').hidden=false})};
@@ -103,8 +113,8 @@ $('filtro').oninput=desenhar;
 $('fmao').onsubmit=function(e){e.preventDefault();var b=this.querySelector('button'),er=$('m-err');er.hidden=true;b.disabled=true;
 var dv=$('m-data').value;api({acao:'acrescentar',nome:$('m-nome').value,email:$('m-email').value,telemovel:$('m-tel').value,exemplares:$('m-ex').value,observacoes:$('m-obs').value,data:dv?new Date(dv).toISOString():''})
 .then(function(){$('fmao').reset();$('mao').open=false;return carregar()}).catch(function(x){er.textContent=x.message;er.hidden=false}).then(function(){b.disabled=false})};
-$('csv').onclick=function(){var l=[['N.º','Data','Nome','Email','Telemóvel','Exemplares','Valor (€)','Observações','Pago','Entregue']];
-D.forEach(function(r,i){l.push([i+1,dt(r.data),r.nome,r.email,r.telemovel,r.exemplares,r.exemplares*P,r.observacoes,r.pago?'sim':'não',r.entregue?'sim':'não'])});
+$('csv').onclick=function(){var l=[['N.º','Data','Nome','Email','Telemóvel','Exemplares','Valor (€)','Observações','Ref.','Dados enviados','Pago','Entregue']];
+D.forEach(function(r,i){l.push([i+1,dt(r.data),r.nome,r.email,r.telemovel,r.exemplares,r.exemplares*P,r.observacoes,ref(r),r.dados?'sim':'não',r.pago?'sim':'não',r.entregue?'sim':'não'])});
 var s='\ufeff'+l.map(function(x){return x.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
 var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));a.download='reservas-livro-vicente.csv';a.click()};
 try{var k=sessionStorage.getItem('livroK');if(k){$('chave').value=k;$('entrar').requestSubmit()}}catch(x){}

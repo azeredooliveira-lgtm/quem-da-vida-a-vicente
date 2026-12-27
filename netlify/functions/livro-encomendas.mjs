@@ -914,10 +914,12 @@ var livro_encomendas_default = async (req) => {
   if (!igual(p.chave || "", chave)) return J({ erro: "Palavra-passe errada." }, 403);
   const st = getStore({ name: "livro", consistency: "strong" });
   if (p.acao === "marcar") {
-    if (!["pago", "entregue"].includes(p.campo) || typeof p.id !== "string") return J({ erro: "Pedido inv\xE1lido." }, 400);
+    if (!["pago", "entregue", "dados"].includes(p.campo) || typeof p.id !== "string") return J({ erro: "Pedido inv\xE1lido." }, 400);
     const k = `reserva/${p.id}`, r = await st.get(k, { type: "json" });
     if (!r) return J({ erro: "Reserva n\xE3o encontrada." }, 404);
     r[p.campo] = !!p.valor;
+    if (p.campo === "dados") r.dadosEm = p.valor ? (/* @__PURE__ */ new Date()).toISOString() : null;
+    if (p.campo === "pago") r.pagoEm = p.valor ? (/* @__PURE__ */ new Date()).toISOString() : null;
     await st.setJSON(k, r);
     return J({ ok: true, reserva: r });
   }
@@ -939,7 +941,7 @@ var livro_encomendas_default = async (req) => {
   }
   const { blobs } = await st.list({ prefix: "reserva/" });
   const rs = (await Promise.all(blobs.map((b) => st.get(b.key, { type: "json" })))).filter(Boolean).sort((a, b) => String(a.data).localeCompare(String(b.data)));
-  return J({ reservas: rs, preco: 12 });
+  return J({ reservas: rs, preco: 12, iban: process.env.LIVRO_IBAN || "", titular: process.env.LIVRO_TITULAR || "" });
 };
 var config = { path: "/api/livro-encomendas" };
 export {
