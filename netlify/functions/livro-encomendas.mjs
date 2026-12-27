@@ -921,6 +921,17 @@ var livro_encomendas_default = async (req) => {
     await st.setJSON(k, r);
     return J({ ok: true, reserva: r });
   }
+  if (p.acao === "acrescentar") {
+    const nome = String(p.nome || "").trim().slice(0, 90);
+    if (!nome) return J({ erro: "Falta o nome." }, 400);
+    const n = Math.max(1, Math.min(50, parseInt(p.exemplares, 10) || 1));
+    let data = new Date().toISOString();
+    if (typeof p.data === "string" && !isNaN(Date.parse(p.data))) data = new Date(p.data).toISOString();
+    const id = "manual-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const r = { id, data, nome, email: String(p.email || "").trim().slice(0, 120), telemovel: String(p.telemovel || "").trim().slice(0, 20), exemplares: n, observacoes: String(p.observacoes || "").trim().slice(0, 500), pago: false, entregue: false, manual: true };
+    await st.setJSON(`reserva/${id}`, r, { onlyIfNew: true });
+    return J({ ok: true, reserva: r });
+  }
   if (p.acao === "apagar") {
     if (typeof p.id !== "string") return J({ erro: "Pedido inv\xE1lido." }, 400);
     await st.delete(`reserva/${p.id}`);

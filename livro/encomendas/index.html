@@ -29,7 +29,7 @@ button.sec{background:none;color:var(--gold);border:1px solid var(--gold)}
 .tab input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);cursor:pointer}
 tr.pago td:first-child{border-left:3px solid var(--ok)}
 .vazio{text-align:center;color:var(--muted);padding:30px 0}
-.erro{color:#ffb08a}.nota{font-size:16px;color:var(--muted);margin-top:18px}a{color:var(--gold)}
+.erro{color:#ffb08a}details.mao{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:0 0 16px}details.mao summary{cursor:pointer;color:var(--gold)}.mao .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px;margin-top:10px}.mao label{font-size:16px;color:var(--muted)}.mao input,.mao textarea{width:100%;font:18px var(--body);color:var(--fg);background:var(--bg);border:1px solid #8a7160;border-radius:6px;padding:8px 10px;margin:4px 0 10px}.nota{font-size:16px;color:var(--muted);margin-top:18px}a{color:var(--gold)}
 @media(max-width:700px){.tab thead{display:none}.tab tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.tab td{display:block;border:0;padding:2px 0}.tab td.n{text-align:left}.tab td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:15px}}
 </style>
 </head>
@@ -52,6 +52,18 @@ tr.pago td:first-child{border-left:3px solid var(--ok)}
 <div class="card"><b id="c-falta">0 €</b><span>por pagar</span></div>
 <div class="card"><b id="c-ent">0</b><span>exemplares entregues</span></div>
 </div>
+<details class="mao" id="mao"><summary>Acrescentar reserva à mão</summary>
+<p class="nota" style="margin:8px 0 0">Para reservas feitas por telefone ou em pessoa, ou que chegaram antes de esta página existir.</p>
+<form id="fmao"><div class="g">
+<label>Nome<input id="m-nome" required></label>
+<label>Email<input id="m-email" type="email"></label>
+<label>Telemóvel<input id="m-tel" inputmode="tel"></label>
+<label>Exemplares<input id="m-ex" type="number" min="1" max="50" value="1" required></label>
+<label>Data da reserva<input id="m-data" type="datetime-local"></label>
+</div>
+<label>Observações<textarea id="m-obs" rows="2"></textarea></label>
+<button type="submit">Acrescentar</button> <span class="erro" id="m-err" role="alert" hidden></span>
+</form></details>
 <div class="barra">
 <input type="search" id="filtro" placeholder="Procurar por nome, email ou telemóvel">
 <button type="button" class="sec" id="atualizar">Atualizar</button>
@@ -88,6 +100,9 @@ $('entrar').onsubmit=function(e){e.preventDefault();K=$('chave').value;var er=th
 carregar().then(function(){$('entrar').hidden=true;$('rel').hidden=false;try{sessionStorage.setItem('livroK',K)}catch(x){}}).catch(function(x){er.textContent=x.message;er.hidden=false})};
 $('atualizar').onclick=function(){carregar().catch(function(x){$('err2').textContent=x.message;$('err2').hidden=false})};
 $('filtro').oninput=desenhar;
+$('fmao').onsubmit=function(e){e.preventDefault();var b=this.querySelector('button'),er=$('m-err');er.hidden=true;b.disabled=true;
+var dv=$('m-data').value;api({acao:'acrescentar',nome:$('m-nome').value,email:$('m-email').value,telemovel:$('m-tel').value,exemplares:$('m-ex').value,observacoes:$('m-obs').value,data:dv?new Date(dv).toISOString():''})
+.then(function(){$('fmao').reset();$('mao').open=false;return carregar()}).catch(function(x){er.textContent=x.message;er.hidden=false}).then(function(){b.disabled=false})};
 $('csv').onclick=function(){var l=[['N.º','Data','Nome','Email','Telemóvel','Exemplares','Valor (€)','Observações','Pago','Entregue']];
 D.forEach(function(r,i){l.push([i+1,dt(r.data),r.nome,r.email,r.telemovel,r.exemplares,r.exemplares*P,r.observacoes,r.pago?'sim':'não',r.entregue?'sim':'não'])});
 var s='\ufeff'+l.map(function(x){return x.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(';')}).join('\r\n');
