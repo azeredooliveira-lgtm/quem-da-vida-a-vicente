@@ -105,7 +105,7 @@ var mb=tr.querySelector('.mail');if(mb)mb.onclick=function(){location.href=mail(
 tr.querySelectorAll('input').forEach(function(cb){cb.onchange=function(){cb.disabled=true;api({acao:'marcar',id:r.id,campo:cb.dataset.c,valor:cb.checked}).then(function(j){if(j.reserva)Object.assign(r,j.reserva);else r[cb.dataset.c]=cb.checked;totais();desenhar()}).catch(function(e){cb.checked=!cb.checked;cb.disabled=false;$('err2').textContent=e.message;$('err2').hidden=false})}});
 tb.appendChild(tr)});
 $('vazio').hidden=D.length>0;totais()}
-function carregar(){return api({acao:'lista'}).then(function(j){D=j.reservas;P=j.preco||12;IB=j.iban||'';TI=j.titular||'';$('semiban').hidden=!!IB;$('err2').hidden=true;desenhar()})}
+function carregar(){return api({acao:'lista'}).then(function(j){D=j.reservas;P=j.preco||12;IB=String(j.iban||'').replace(/\s+/g,'').toUpperCase().replace(/(.{4})/g,'$1 ').trim();TI=j.titular||'';$('semiban').hidden=!!IB;$('err2').hidden=true;desenhar()})}
 $('entrar').onsubmit=function(e){e.preventDefault();K=$('chave').value;var er=this.querySelector('.erro');er.hidden=true;
 carregar().then(function(){$('entrar').hidden=true;$('rel').hidden=false;try{sessionStorage.setItem('livroK',K)}catch(x){}}).catch(function(x){er.textContent=x.message;er.hidden=false})};
 $('atualizar').onclick=function(){carregar().catch(function(x){$('err2').textContent=x.message;$('err2').hidden=false})};
