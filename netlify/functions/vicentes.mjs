@@ -899,14 +899,17 @@ import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
 var A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var GR = { T: "Teatro", D: "Dan\xE7a", C: "Coro", M: "M\xFAsicos", E: "Equipa" };
 var CAN = ["Sob a \xC9gide do Fogo", "Sementes da Luz", "Cadeias no Caminho", "Tortura de F\xE9", "A Luz Desceu", "Vicente Vive!"];
-var DAN = ["Chamada Divina", "A Marcha dos Cativos", "Dan\xE7a do Supl\xEDcio", "Dan\xE7a dos Esp\xEDritos", "O Corvo e o Mar"];
-var CAT = [["interpretacao", "T", "Vicente da Interpreta\xE7\xE3o", "Quem mais te marcou em palco?"], ["danca", "D", "Vicente da Dan\xE7a", "Qual foi a coreografia mais marcante?"], ["voz", "C", "Vicente da Voz", "Em que can\xE7\xE3o o coro mais brilhou?"], ["musica", "M", "Vicente da M\xFAsica", "Qual foi o tema mais bem tocado pelos m\xFAsicos?"], ["maos", "E", "Vicente das M\xE3os que Fazem", "Quem, fora de cena, mais fez pelo espet\xE1culo?"]];
-var REV = ["revelacao", null, "Vicente Revela\xE7\xE3o", "Quem foi a maior surpresa?"];
-var D = (s) => Date.parse(s);
+var L = {
+  teatro: ["O Chamado de Val\xE9rio", "Pris\xE3o em Sarago\xE7a", "Partida para Val\xEAncia", "O Julgamento", "O Milagre", "Vicente Vive"],
+  danca: ["Chamada Divina", "A Marcha dos Cativos", "Dan\xE7a do Supl\xEDcio", "Dan\xE7a dos Esp\xEDritos", "O Corvo e o Mar"],
+  voz: CAN,
+  musica: CAN,
+  maos: ["Cenografia e cen\xE1rios", "Figurinos e confe\xE7\xE3o", "Cabelos, maquilhagem e caracteriza\xE7\xE3o", "Contra-regra", "Luz", "Som", "Proje\xE7\xF5es e v\xEDdeo", "Fotografia e filmagem"]
+};
+var CAT = [["teatro", "T", "Vicente do Teatro", "Qual foi a cena mais marcante?"], ["danca", "D", "Vicente da Dan\xE7a", "Qual foi a coreografia mais marcante?"], ["voz", "C", "Vicente da Voz", "Em que can\xE7\xE3o o coro mais brilhou?"], ["musica", "M", "Vicente da M\xFAsica", "Qual foi o tema mais bem tocado pelos m\xFAsicos?"], ["maos", "E", "Vicente das M\xE3os que Fazem", "Que trabalho dos bastidores mais vos marcou?"]];
 function fase(now = Date.now()) {
-  if (now < D("2027-01-03T00:00:00Z")) return "nomeacoes";
-  if (now < D("2027-01-04T00:00:00Z")) return "intervalo";
-  if (now < D("2027-01-11T00:00:00Z")) return "votacao";
+  if (now < Date.parse("2027-01-04T00:00:00Z")) return "antes";
+  if (now < Date.parse("2027-01-11T00:00:00Z")) return "votacao";
   return "fim";
 }
 function sinal(id, seg) {
@@ -918,38 +921,16 @@ function ler(codigo, seg) {
   const id = m[1] + m[2], s = sinal(id, seg);
   return timingSafeEqual(Buffer.from(s), Buffer.from(m[3])) ? { id, grupo: m[1][0], meus: [...m[1]] } : null;
 }
-function opcoes(q, f, nomes, nom) {
-  if (f === "nomeacoes") {
-    const l = nomes[q.grupo], r2 = [];
-    if (q.grupo === "T") r2.push({ id: "interpretacao", titulo: CAT[0][2], pergunta: "Que colega do teatro prop\xF5es?", lista: l });
-    if (q.grupo === "E") r2.push({ id: "maos", titulo: CAT[4][2], pergunta: "Que colega da equipa prop\xF5es?", lista: l });
-    r2.push({ id: "revelacao", titulo: REV[2], pergunta: `Quem foi a revela\xE7\xE3o do teu grupo (${GR[q.grupo]})?`, lista: l });
-    return r2;
-  }
-  const L = { interpretacao: nom.interpretacao, danca: DAN, voz: CAN, musica: CAN, maos: nom.maos };
-  const r = CAT.filter((c) => !q.meus.includes(c[1])).map((c) => ({ id: c[0], titulo: c[2], pergunta: c[3], lista: L[c[0]] }));
-  r.push({ id: REV[0], titulo: REV[2], pergunta: REV[3], lista: Object.keys(GR).filter((g) => !q.meus.includes(g) && nom.revelacao[g]).flatMap((g) => nom.revelacao[g]) });
-  return r;
-}
-function contar(bs, f, nom) {
+var opcoes = (q) => CAT.filter((c) => !q.meus.includes(c[1])).map((c) => ({ id: c[0], titulo: c[2], pergunta: c[3], lista: L[c[0]] }));
+function contar(bs) {
   const out = {};
-  if (f === "nomeacoes") {
-    for (const b of bs) for (const [k, v] of Object.entries(b.escolhas)) {
-      const c = k === "revelacao" ? `revelacao ${GR[b.grupo]}` : k;
-      (out[c] ??= {})[v] = (out[c][v] || 0) + 1;
-    }
-    return out;
-  }
-  for (const [k, dono] of [...CAT, REV]) {
-    const itens = k === "revelacao" ? Object.entries(nom.revelacao).flatMap(([g, l]) => l.map((n) => [n, g])) : (k === "danca" ? DAN : k === "voz" || k === "musica" ? CAN : nom[k]).map((n) => [n, dono]);
-    out[k] = itens.map(([n, g0]) => {
-      const p = Object.keys(GR).filter((g) => g !== g0).map((g) => {
-        const t = bs.filter((b) => b.grupo === g && b.escolhas[k]);
-        return t.length ? t.filter((b) => b.escolhas[k] === n).length / t.length : null;
-      }).filter((x) => x !== null);
-      return { nome: n, percentagem: p.length ? Math.round(p.reduce((a, b) => a + b, 0) / p.length * 1e4) / 100 : 0 };
-    }).sort((a, b) => b.percentagem - a.percentagem);
-  }
+  for (const [k, dono] of CAT) out[k] = L[k].map((n) => {
+    const p = Object.keys(GR).filter((g) => g !== dono).map((g) => {
+      const t = bs.filter((b) => b.grupo === g && b.escolhas[k]);
+      return t.length ? t.filter((b) => b.escolhas[k] === n).length / t.length : null;
+    }).filter((x) => x !== null);
+    return { nome: n, percentagem: p.length ? Math.round(p.reduce((a, b) => a + b, 0) / p.length * 1e4) / 100 : 0 };
+  }).sort((a, b) => b.percentagem - a.percentagem);
   return out;
 }
 var J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -967,24 +948,11 @@ var src_default = async (req) => {
   if (p.chave !== void 0) {
     const a = createHmac("sha256", seg).update(String(p.chave)).digest(), b = createHmac("sha256", seg).update(chave).digest();
     if (!timingSafeEqual(a, b)) return J({ erro: "Chave errada." }, 403);
-    if (p.acao === "teste") {
-      const k = `teste/${randomUUID()}`;
-      const x = await st.setJSON(k, { a: 1 }, { onlyIfNew: true }), y = await st.setJSON(k, { a: 2 }, { onlyIfNew: true }), z = await st.get(k, { type: "json" });
-      await st.delete(k);
-      return J({ fase: f, primeiro: x?.modified, repetido: y?.modified, lido: z });
-    }
-    if (p.acao === "nomeados") {
-      await st.setJSON("nomeados", p.nomeados);
-      return J({ ok: true });
-    }
-    if (p.acao === "contagem") {
-      const q2 = p.fase === "nomeacoes" ? "nomeacoes" : "votacao";
-      if (q2 === "nomeacoes" ? f === "antes" || f === "nomeacoes" : f !== "fim") return J({ erro: "S\xF3 se conta depois de fechar." }, 409);
-      const { blobs } = await st.list({ prefix: `boletim/${q2}/` });
-      const bs = await Promise.all(blobs.map((b2) => st.get(b2.key, { type: "json" })));
-      return J({ boletins: bs.length, resultado: contar(bs, q2, await st.get("nomeados", { type: "json" })) });
-    }
-    return J({ erro: "Pedido inv\xE1lido." }, 400);
+    if (p.acao !== "contagem") return J({ erro: "Pedido inv\xE1lido." }, 400);
+    if (f !== "fim") return J({ erro: "A vota\xE7\xE3o s\xF3 fecha a 10 de janeiro, \xE0s 23h59. O resultado abre a partir de dia 11." }, 409);
+    const { blobs } = await st.list({ prefix: "boletim/votacao/" });
+    const bs = await Promise.all(blobs.map((b2) => st.get(b2.key, { type: "json" })));
+    return J({ boletins: bs.length, resultado: contar(bs) });
   }
   const q = ler(p.codigo, seg);
   if (!q) return J({ erro: "Este c\xF3digo n\xE3o \xE9 v\xE1lido. Confirma as letras e os n\xFAmeros." }, 403);
@@ -1000,12 +968,10 @@ var src_default = async (req) => {
     }
     return J({ ...base, urna: true });
   }
-  if (f !== "nomeacoes" && f !== "votacao") return J(base);
-  const nom = f === "votacao" ? await st.get("nomeados", { type: "json" }) : null;
-  if (f === "votacao" && !nom) return J({ ...base, fase: "intervalo" });
-  const us = `usado/${f}/${q.id}`;
+  if (f !== "votacao") return J(base);
+  const us = `usado/votacao/${q.id}`;
   if (await st.get(us)) return J({ ...base, usado: true });
-  const ops = opcoes(q, f, JSON.parse(process.env.VICENTES_NOMES), nom);
+  const ops = opcoes(q);
   if (!p.escolhas) return J({ ...base, categorias: ops });
   const e = {};
   for (const o of ops) {
@@ -1016,7 +982,7 @@ var src_default = async (req) => {
   const { modified } = await st.setJSON(us, true, { onlyIfNew: true });
   if (!modified) return J({ ...base, usado: true });
   try {
-    await st.setJSON(`boletim/${f}/${randomUUID()}`, { grupo: q.grupo, escolhas: e });
+    await st.setJSON(`boletim/votacao/${randomUUID()}`, { grupo: q.grupo, escolhas: e });
   } catch (x) {
     await st.delete(us);
     return J({ erro: "N\xE3o foi poss\xEDvel guardar. Tenta outra vez." }, 500);
