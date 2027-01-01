@@ -955,6 +955,14 @@ var src_default = async (req) => {
   if (p.chave !== void 0) {
     const a = createHmac("sha256", seg).update(String(p.chave)).digest(), b = createHmac("sha256", seg).update(chave).digest();
     if (!timingSafeEqual(a, b)) return J({ erro: "Chave errada." }, 403);
+    if (p.acao === "participacao") {
+      const { blobs: blobs2 } = await st.list({ prefix: "boletim/votacao/" });
+      const bs2 = await Promise.all(blobs2.map((b2) => st.get(b2.key, { type: "json" })));
+      const grupos = {};
+      for (const g of Object.values(GR)) grupos[g] = 0;
+      for (const b2 of bs2) grupos[GR[b2.grupo]]++;
+      return J({ total: bs2.length, grupos });
+    }
     if (p.acao !== "contagem") return J({ erro: "Pedido inv\xE1lido." }, 400);
     if (f !== "fim") return J({ erro: "A vota\xE7\xE3o s\xF3 fecha a 10 de janeiro, \xE0s 23h59. O resultado abre a partir de dia 11." }, 409);
     const { blobs } = await st.list({ prefix: "boletim/votacao/" });
