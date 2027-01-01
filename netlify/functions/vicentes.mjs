@@ -909,7 +909,7 @@ var L = {
   caracterizacao: ["Vicente depois do supl\xEDcio", "Daciano", "Os prisioneiros", "A Mulher ferida", "As Guardi\xE3s da Mem\xF3ria", "Os corvos"],
   maos: ["Contra-regra", "Luz", "Som", "Proje\xE7\xF5es e v\xEDdeo", "Fotografia e filmagem"]
 };
-var CAT = [["teatro", "T", "Vicente do Teatro", "Qual foi o ato mais marcante?"], ["danca", "D", "Vicente da Dan\xE7a", "Qual foi a coreografia mais marcante?"], ["voz", "C", "Vicente da Voz", "Em que can\xE7\xE3o o coro mais brilhou?"], ["musica", "M", "Vicente da M\xFAsica", "Qual foi o tema mais bem tocado pelos m\xFAsicos?"], ["cenarios", "E", "Vicente dos Cen\xE1rios", "Qual foi o cen\xE1rio mais marcante?"], ["figurinos", "E", "Vicente dos Figurinos", "Em que ato os figurinos brilharam mais?"], ["caracterizacao", "E", "Vicente da Caracteriza\xE7\xE3o", "Qual foi a caracteriza\xE7\xE3o mais impressionante?"], ["maos", "E", "Vicente das M\xE3os que Fazem", "Que trabalho t\xE9cnico mais vos marcou: contra-regra, luz, som, v\xEDdeo ou imagem?"]];
+var CAT = [["teatro", "T", "Vicente do Teatro", "Qual foi o ato mais marcante?"], ["danca", "D", "Vicente da Dan\xE7a", "Qual foi a coreografia mais marcante?"], ["voz", "C", "Vicente da Voz", "Em que can\xE7\xE3o o coro mais brilhou?"], ["musica", "M", "Vicente da M\xFAsica", "Qual foi o tema mais bem tocado pelos m\xFAsicos?"], ["cenarios", "E", "Vicente dos Cen\xE1rios", "Qual foi o cen\xE1rio mais marcante?"], ["figurinos", "E", "Vicente dos Figurinos", "Em que ato os figurinos brilharam mais?"], ["caracterizacao", "E", "Vicente da Caracteriza\xE7\xE3o", "Qual foi a caracteriza\xE7\xE3o mais impressionante?"], ["maos", "E", "Vicente das M\xE3os que Fazem", "Em que ato a luz, o som, o v\xEDdeo e o contra-regra mais brilharam?"]];
 function fase(now = Date.now()) {
   if (now < Date.parse("2027-01-11T00:00:00Z")) return "votacao";
   return "fim";
@@ -924,6 +924,7 @@ function ler(codigo, seg) {
   return timingSafeEqual(Buffer.from(s), Buffer.from(m[3])) ? { id, grupo: m[1][0], meus: [...m[1]] } : null;
 }
 L.figurinos = L.teatro;
+L.maos = L.teatro;
 var opcoes = (q) => CAT.filter((c) => !q.meus.includes(c[1])).map((c) => ({ id: c[0], titulo: c[2], pergunta: c[3], lista: L[c[0]] }));
 var ANTES = { "O Chamado de Val\xE9rio": 0, "Pris\xE3o em Sarago\xE7a": 1, "Partida para Val\xEAncia": 1, "O Julgamento": 2, "O Milagre": 3, "Vicente Vive": 4 };
 function contar(bs) {
