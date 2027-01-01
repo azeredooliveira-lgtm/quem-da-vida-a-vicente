@@ -904,8 +904,8 @@ var L = {
   danca: ["Chamada Divina", "A Marcha dos Cativos", "Dan\xE7a do Supl\xEDcio", "Dan\xE7a dos Esp\xEDritos", "O Corvo e o Mar"],
   voz: CAN,
   musica: CAN,
-  cenarios: ["As Termas e as \xE1guas fumegantes (abertura)", "As colunas romanas", "A pris\xE3o de Sarago\xE7a", "O trono de Daciano", "A ponte de luz do Anjo", "O mar e o pano branco (Ato V)"],
-  figurinos: ["Vicente", "Val\xE9rio", "Daciano", "Os soldados", "As Guardi\xE3s da Mem\xF3ria", "O Anjo", "Os v\xE9us das bailarinas", "Os corvos"],
+  cenarios: ["A ponte do Anjo", "O trono de Daciano", "A grelha", "As colunas romanas", "A porta da cela"],
+  figurinos: ["Vicente", "Val\xE9rio", "Daciano", "Os soldados", "As Guardi\xE3s da Mem\xF3ria", "O Anjo", "Os vestidos das bailarinas", "Os v\xE9us das bailarinas", "Os corvos"],
   caracterizacao: ["Vicente depois do supl\xEDcio", "Daciano", "Os prisioneiros", "A Mulher ferida", "As Guardi\xE3s da Mem\xF3ria", "Os corvos"],
   maos: ["Contra-regra", "Luz", "Som", "Proje\xE7\xF5es e v\xEDdeo", "Fotografia e filmagem"]
 };
@@ -927,7 +927,7 @@ var opcoes = (q) => CAT.filter((c) => !q.meus.includes(c[1])).map((c) => ({ id: 
 var ANTES = { "O Chamado de Val\xE9rio": 0, "Pris\xE3o em Sarago\xE7a": 1, "Partida para Val\xEAncia": 1, "O Julgamento": 2, "O Milagre": 3, "Vicente Vive": 4 };
 function contar(bs) {
   bs = bs.map((b) => b.escolhas.teatro in ANTES ? { ...b, escolhas: { ...b.escolhas, teatro: L.teatro[ANTES[b.escolhas.teatro]] } } : b);
-  bs = bs.map((b) => b.escolhas.maos && !L.maos.includes(b.escolhas.maos) ? { ...b, escolhas: { ...b.escolhas, maos: void 0 } } : b);
+  bs = bs.map((b) => ({ ...b, escolhas: Object.fromEntries(Object.entries(b.escolhas).filter(([k, v]) => L[k] && L[k].includes(v))) }));
   const out = {};
   for (const [k, dono] of CAT) out[k] = L[k].map((n) => {
     const p = Object.keys(GR).filter((g) => g !== dono).map((g) => {
