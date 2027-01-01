@@ -35,7 +35,7 @@ textarea{width:100%;min-height:110px;font:20px/1.4 var(--body);color:var(--fg);b
 <body><div class="foto" role="img" aria-label="Bailarinas em palco na ópera rock Vicente: Fogo e Fé"></div>
 <main><div class="topo"><h1>Contagem</h1></div>
 <form id="e"><label>Chave da contagem<input id="k" type="password" autocomplete="off" required></label><p></p>
-<button class="ok" value="nomeacoes">Abrir as propostas (3 de janeiro)</button><p></p><button class="ok" value="votacao">Abrir a votação (11 de janeiro)</button></form>
+<button class="ok" value="votacao">Abrir a votação (11 de janeiro)</button></form>
 <p class="erro" role="alert" hidden></p><div id="z" aria-live="polite"></div></main>
 <script>
 (function(){
@@ -46,7 +46,7 @@ function erro(t){er.textContent=t;er.hidden=!t}
 function pedir(o){o.chave=K.value.trim();return fetch('/api/vicentes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json()}).catch(function(){return{erro:'Sem ligação. Tenta outra vez.'}})}
 function tabela(l,n){var t=el('table');l.forEach(function(x){var r=el('tr',null,x[2]?'v':'');r.append(el('td',x[0]),el('td',x[1]));t.append(r)});return t}
 function topo(o,n){var l=Object.entries(o||{}).sort(function(a,b){return b[1]-a[1]}),c=l.length?l[Math.min(n,l.length)-1][1]:0;return{l:l,s:l.filter(function(x){return x[1]>=c}).map(function(x){return x[0]})}}
-document.querySelector('#e').onsubmit=function(e){e.preventDefault();erro('');var f=(e.submitter||{}).value||'nomeacoes';pedir({acao:'contagem',fase:f}).then(function(r){if(r.erro){z.replaceChildren();return erro(r.erro)}
+document.querySelector('#e').onsubmit=function(e){e.preventDefault();erro('');var f='votacao';pedir({acao:'contagem',fase:f}).then(function(r){if(r.erro){z.replaceChildren();return erro(r.erro)}
  z.replaceChildren(el('p',r.boletins+' de 73 pessoas participaram.'));
  if(f==='votacao'){Object.keys(N).forEach(function(k){var l=r.resultado[k],m=l[0].percentagem;z.append(el('h2',N[k]),tabela(l.map(function(x){return[x.nome,x.percentagem.toLocaleString('pt-PT')+' %',m>0&&x.percentagem===m]})))});return}
  var campos=[['interpretacao',N.interpretacao,topo(r.resultado.interpretacao,3)],['maos',N.maos,topo(r.resultado.maos,3)]];
