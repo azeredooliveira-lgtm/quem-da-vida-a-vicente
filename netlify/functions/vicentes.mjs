@@ -908,7 +908,6 @@ var L = {
 };
 var CAT = [["teatro", "T", "Vicente do Teatro", "Qual foi a cena mais marcante?"], ["danca", "D", "Vicente da Dan\xE7a", "Qual foi a coreografia mais marcante?"], ["voz", "C", "Vicente da Voz", "Em que can\xE7\xE3o o coro mais brilhou?"], ["musica", "M", "Vicente da M\xFAsica", "Qual foi o tema mais bem tocado pelos m\xFAsicos?"], ["maos", "E", "Vicente das M\xE3os que Fazem", "Que trabalho dos bastidores mais vos marcou?"]];
 function fase(now = Date.now()) {
-  if (now < Date.parse("2027-01-04T00:00:00Z")) return "antes";
   if (now < Date.parse("2027-01-11T00:00:00Z")) return "votacao";
   return "fim";
 }
