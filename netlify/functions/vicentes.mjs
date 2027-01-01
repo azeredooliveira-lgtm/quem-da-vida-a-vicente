@@ -900,13 +900,13 @@ var A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 var GR = { T: "Teatro", D: "Dan\xE7a", C: "Coro", M: "M\xFAsicos", E: "Equipa" };
 var CAN = ["Sob a \xC9gide do Fogo", "Sementes da Luz", "Cadeias no Caminho", "Tortura de F\xE9", "A Luz Desceu", "Vicente Vive!"];
 var L = {
-  teatro: ["O Chamado de Val\xE9rio", "Pris\xE3o em Sarago\xE7a", "Partida para Val\xEAncia", "O Julgamento", "O Milagre", "Vicente Vive"],
+  teatro: ["Ato I \u2013 Chamas da Verdade", "Ato II \u2013 As Correntes e o Caminho", "Ato III \u2013 O Fogo e a Carne", "Ato IV \u2013 A Luz entre as Cinzas", "Ato V \u2013 Vicente Vive"],
   danca: ["Chamada Divina", "A Marcha dos Cativos", "Dan\xE7a do Supl\xEDcio", "Dan\xE7a dos Esp\xEDritos", "O Corvo e o Mar"],
   voz: CAN,
   musica: CAN,
   maos: ["Cenografia e cen\xE1rios", "Figurinos e confe\xE7\xE3o", "Cabelos, maquilhagem e caracteriza\xE7\xE3o", "Contra-regra", "Luz", "Som", "Proje\xE7\xF5es e v\xEDdeo", "Fotografia e filmagem"]
 };
-var CAT = [["teatro", "T", "Vicente do Teatro", "Qual foi a cena mais marcante?"], ["danca", "D", "Vicente da Dan\xE7a", "Qual foi a coreografia mais marcante?"], ["voz", "C", "Vicente da Voz", "Em que can\xE7\xE3o o coro mais brilhou?"], ["musica", "M", "Vicente da M\xFAsica", "Qual foi o tema mais bem tocado pelos m\xFAsicos?"], ["maos", "E", "Vicente das M\xE3os que Fazem", "Que trabalho dos bastidores mais vos marcou?"]];
+var CAT = [["teatro", "T", "Vicente do Teatro", "Qual foi o ato mais marcante?"], ["danca", "D", "Vicente da Dan\xE7a", "Qual foi a coreografia mais marcante?"], ["voz", "C", "Vicente da Voz", "Em que can\xE7\xE3o o coro mais brilhou?"], ["musica", "M", "Vicente da M\xFAsica", "Qual foi o tema mais bem tocado pelos m\xFAsicos?"], ["maos", "E", "Vicente das M\xE3os que Fazem", "Que trabalho dos bastidores mais vos marcou?"]];
 function fase(now = Date.now()) {
   if (now < Date.parse("2027-01-11T00:00:00Z")) return "votacao";
   return "fim";
@@ -921,7 +921,9 @@ function ler(codigo, seg) {
   return timingSafeEqual(Buffer.from(s), Buffer.from(m[3])) ? { id, grupo: m[1][0], meus: [...m[1]] } : null;
 }
 var opcoes = (q) => CAT.filter((c) => !q.meus.includes(c[1])).map((c) => ({ id: c[0], titulo: c[2], pergunta: c[3], lista: L[c[0]] }));
+var ANTES = { "O Chamado de Val\xE9rio": 0, "Pris\xE3o em Sarago\xE7a": 1, "Partida para Val\xEAncia": 1, "O Julgamento": 2, "O Milagre": 3, "Vicente Vive": 4 };
 function contar(bs) {
+  bs = bs.map((b) => b.escolhas.teatro in ANTES ? { ...b, escolhas: { ...b.escolhas, teatro: L.teatro[ANTES[b.escolhas.teatro]] } } : b);
   const out = {};
   for (const [k, dono] of CAT) out[k] = L[k].map((n) => {
     const p = Object.keys(GR).filter((g) => g !== dono).map((g) => {
