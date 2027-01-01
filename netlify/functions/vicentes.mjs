@@ -904,9 +904,12 @@ var L = {
   danca: ["Chamada Divina", "A Marcha dos Cativos", "Dan\xE7a do Supl\xEDcio", "Dan\xE7a dos Esp\xEDritos", "O Corvo e o Mar"],
   voz: CAN,
   musica: CAN,
-  maos: ["Cenografia e cen\xE1rios", "Figurinos e confe\xE7\xE3o", "Cabelos, maquilhagem e caracteriza\xE7\xE3o", "Contra-regra", "Luz", "Som", "Proje\xE7\xF5es e v\xEDdeo", "Fotografia e filmagem"]
+  cenarios: ["As Termas e as \xE1guas fumegantes (abertura)", "As colunas romanas", "A pris\xE3o de Sarago\xE7a", "O trono de Daciano", "A ponte de luz do Anjo", "O mar e o pano branco (Ato V)"],
+  figurinos: ["Vicente", "Val\xE9rio", "Daciano", "Os soldados", "As Guardi\xE3s da Mem\xF3ria", "O Anjo", "Os v\xE9us das bailarinas", "Os corvos"],
+  caracterizacao: ["Vicente depois do supl\xEDcio", "Daciano", "Os prisioneiros", "A Mulher ferida", "As Guardi\xE3s da Mem\xF3ria", "Os corvos"],
+  maos: ["Contra-regra", "Luz", "Som", "Proje\xE7\xF5es e v\xEDdeo", "Fotografia e filmagem"]
 };
-var CAT = [["teatro", "T", "Vicente do Teatro", "Qual foi o ato mais marcante?"], ["danca", "D", "Vicente da Dan\xE7a", "Qual foi a coreografia mais marcante?"], ["voz", "C", "Vicente da Voz", "Em que can\xE7\xE3o o coro mais brilhou?"], ["musica", "M", "Vicente da M\xFAsica", "Qual foi o tema mais bem tocado pelos m\xFAsicos?"], ["maos", "E", "Vicente das M\xE3os que Fazem", "Que trabalho dos bastidores mais vos marcou?"]];
+var CAT = [["teatro", "T", "Vicente do Teatro", "Qual foi o ato mais marcante?"], ["danca", "D", "Vicente da Dan\xE7a", "Qual foi a coreografia mais marcante?"], ["voz", "C", "Vicente da Voz", "Em que can\xE7\xE3o o coro mais brilhou?"], ["musica", "M", "Vicente da M\xFAsica", "Qual foi o tema mais bem tocado pelos m\xFAsicos?"], ["cenarios", "E", "Vicente dos Cen\xE1rios", "Qual foi o cen\xE1rio mais marcante?"], ["figurinos", "E", "Vicente dos Figurinos", "Qual foi o figurino mais bonito?"], ["caracterizacao", "E", "Vicente da Caracteriza\xE7\xE3o", "Qual foi a caracteriza\xE7\xE3o mais impressionante?"], ["maos", "E", "Vicente das M\xE3os que Fazem", "Que trabalho t\xE9cnico mais vos marcou: contra-regra, luz, som, v\xEDdeo ou imagem?"]];
 function fase(now = Date.now()) {
   if (now < Date.parse("2027-01-11T00:00:00Z")) return "votacao";
   return "fim";
@@ -924,6 +927,7 @@ var opcoes = (q) => CAT.filter((c) => !q.meus.includes(c[1])).map((c) => ({ id: 
 var ANTES = { "O Chamado de Val\xE9rio": 0, "Pris\xE3o em Sarago\xE7a": 1, "Partida para Val\xEAncia": 1, "O Julgamento": 2, "O Milagre": 3, "Vicente Vive": 4 };
 function contar(bs) {
   bs = bs.map((b) => b.escolhas.teatro in ANTES ? { ...b, escolhas: { ...b.escolhas, teatro: L.teatro[ANTES[b.escolhas.teatro]] } } : b);
+  bs = bs.map((b) => b.escolhas.maos && !L.maos.includes(b.escolhas.maos) ? { ...b, escolhas: { ...b.escolhas, maos: void 0 } } : b);
   const out = {};
   for (const [k, dono] of CAT) out[k] = L[k].map((n) => {
     const p = Object.keys(GR).filter((g) => g !== dono).map((g) => {
